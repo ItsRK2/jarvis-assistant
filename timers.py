@@ -1,3 +1,4 @@
+# Copyright (c) 2026 ItsRK2. All rights reserved. See LICENSE.
 """Simple spoken timers and reminders. No model needed."""
 import re
 import threading

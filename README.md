@@ -91,6 +91,7 @@ rounds after one "yes").
 - `config.py` — reads `.env`.
 - `installer.py`, `install_jarvis.bat` — the setup window most people use.
 - `setup.py`, `smoke_test.py`, `make_zip.py` — terminal install, offline test, build a zip.
+- `owner.py` — owner password and edit shield (see Owner tools).
 
 ## Privacy
 
@@ -101,4 +102,27 @@ rounds after one "yes").
 
 ## License
 
-MIT. See `LICENSE`.
+Copyright (c) 2026 ItsRK2. All rights reserved.
+
+The code is public so people can read it, but this is not an open-source license.
+You may run Jarvis and share the official link or zip. You may not change it or
+publish a changed copy. See `LICENSE`.
+
+### Owner tools (ItsRK2 only)
+
+Jarvis has a light edit shield in `owner.py`. Every code file gets a fingerprint,
+sealed with the owner password.
+
+| Command | What it does |
+| --- | --- |
+| `python owner.py setup` | First time: choose the owner password (typed hidden), then seal every file |
+| `python owner.py seal` | After you change files: seal again (asks the password) |
+| `python owner.py check` | Show if this copy is the sealed official one |
+
+`owner_lock.json` and `owner_seal.json` hold only a salted password hash and file
+fingerprints, so they are safe to commit and share. When a copy does not match the
+seal, Jarvis prints on start: "this copy of Jarvis was changed. It is not the
+official copy."
+
+Limit: the code is public text. A person can still edit a copy and delete the
+check. The license is what gives the owner the right; the check only warns users.

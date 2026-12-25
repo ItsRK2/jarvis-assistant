@@ -1,3 +1,4 @@
+# Copyright (c) 2026 ItsRK2. All rights reserved. See LICENSE.
 """Global hotkey helpers: the stop key (stops speech and screen actions) and the push-to-talk key."""
 import threading
 

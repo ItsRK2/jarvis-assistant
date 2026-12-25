@@ -1,3 +1,4 @@
+# Copyright (c) 2026 ItsRK2. All rights reserved. See LICENSE.
 """Ears and mouth: local wake word, local speech to text, and Windows speech output."""
 import os
 import subprocess

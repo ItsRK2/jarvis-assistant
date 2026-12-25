@@ -1,3 +1,4 @@
+# Copyright (c) 2026 ItsRK2. All rights reserved. See LICENSE.
 """One-step setup for a Windows PC.
 
 Run:  python setup.py            (first time: packages + models + .env)

@@ -1,3 +1,4 @@
+# Copyright (c) 2026 ItsRK2. All rights reserved. See LICENSE.
 """Safe screen control: run a confirmed plan of actions on the real mouse and keyboard.
 
 Actions are keyboard-first, because the vision model cannot point at pixels well:

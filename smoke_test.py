@@ -1,3 +1,4 @@
+# Copyright (c) 2026 ItsRK2. All rights reserved. See LICENSE.
 """Offline smoke test: checks the parts that need no internet, no microphone, and no real clicks.
 
 Run:  .venv\\Scripts\\python smoke_test.py

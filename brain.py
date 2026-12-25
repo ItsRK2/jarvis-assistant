@@ -1,3 +1,4 @@
+# Copyright (c) 2026 ItsRK2. All rights reserved. See LICENSE.
 """Ask a free vision model a question about the screen, or for a short action plan.
 
 Uses the free NVIDIA API first. If it fails (for example with NVIDIA's

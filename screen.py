@@ -1,3 +1,4 @@
+# Copyright (c) 2026 ItsRK2. All rights reserved. See LICENSE.
 """Take a screenshot of the main screen and return it as JPEG base64 text."""
 import base64
 import io

@@ -1,3 +1,4 @@
+# Copyright (c) 2026 ItsRK2. All rights reserved. See LICENSE.
 """Settings for the screen assistant. Values come from .env or the environment."""
 import os
 from pathlib import Path

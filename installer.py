@@ -1,3 +1,4 @@
+# Copyright (c) 2026 ItsRK2. All rights reserved. See LICENSE.
 """Jarvis Setup: a small window that installs Jarvis for you.
 
 Double-click install_jarvis.bat (or run: python installer.py).

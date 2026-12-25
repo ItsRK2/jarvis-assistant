@@ -1,3 +1,4 @@
+# Copyright (c) 2026 ItsRK2. All rights reserved. See LICENSE.
 """Saved memory: facts about the user, answer style, and saved routines.
 
 Stored in memory.json next to the app. Safe to delete; it is recreated empty.

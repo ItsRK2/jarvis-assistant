@@ -1,3 +1,4 @@
+# Copyright (c) 2026 ItsRK2. All rights reserved. See LICENSE.
 """Read-only screen assistant: wake word -> screenshot -> answer by voice.
 
 Usage:
@@ -270,6 +271,16 @@ def main() -> int:
     parser.add_argument("--import-memory", metavar="FILE", help="load facts and routines from a JSON file")
     parser.add_argument("--no-speak", action="store_true", help="with --ask: print the answer, do not say it")
     args = parser.parse_args()
+
+    try:
+        from owner import check_copy
+
+        _state, _changed = check_copy()
+        if _state == "modified":
+            print("Notice: this copy of Jarvis was changed. It is not the official copy.")
+            print("Only ItsRK2 may change Jarvis. See LICENSE.")
+    except Exception:
+        pass
 
     if args.export_memory:
         from memory import export_memory

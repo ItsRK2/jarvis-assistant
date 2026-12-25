@@ -1,3 +1,4 @@
+# Copyright (c) 2026 ItsRK2. All rights reserved. See LICENSE.
 """Small tray icon: shows the assistant is running. Right-click it and pick Quit to stop."""
 import threading
 

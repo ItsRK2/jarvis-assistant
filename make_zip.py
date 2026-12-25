@@ -1,3 +1,4 @@
+# Copyright (c) 2026 ItsRK2. All rights reserved. See LICENSE.
 """Build a clean jarvis-assistant.zip for sharing. No .env, no .venv, no memory, no keys.
 
 Run:  python make_zip.py
@@ -9,7 +10,7 @@ from pathlib import Path
 
 BASE = Path(__file__).resolve().parent
 OUT = BASE / "jarvis-assistant.zip"
-EXTRAS = ("LICENSE", "README.md", ".env.example", ".gitignore")
+EXTRAS = ("LICENSE", "README.md", ".env.example", ".gitignore", "owner_lock.json", "owner_seal.json")
 SKIP = ("make_zip.py", ".env", "memory.json", "actions.log", OUT.name)
 
 

@@ -1,3 +1,4 @@
+# Copyright (c) 2026 ItsRK2. All rights reserved. See LICENSE.
 """Small always-on-top box that shows what the assistant is doing."""
 import queue
 import threading
