@@ -132,6 +132,7 @@ def run_voice(use_overlay: bool = True, control: bool = False) -> int:
         print(f"Say 'Hey Jarvis', or press {config.PTT_KEY.upper()} to talk.")
     print("Press Ctrl+C to quit.")
     if config.GREETING:
+        print(f"Assistant: {config.GREETING}")
         speak(config.GREETING)
     while True:
         print()
@@ -139,6 +140,7 @@ def run_voice(use_overlay: bool = True, control: bool = False) -> int:
             audio = ears.wait_and_record(
                 announce=lambda: (
                     print("I'm listening... ask your question."),
+                    print(f"Assistant: {config.LISTEN_REPLY}") if config.LISTEN_REPLY else None,
                     _overlay_show(overlay, "Listening... ask your question", "listen"),
                     beep(),
                     speak(config.LISTEN_REPLY) if config.LISTEN_REPLY else None,

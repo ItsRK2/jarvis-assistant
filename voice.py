@@ -264,6 +264,9 @@ class Ears:
     def transcribe(self, audio: np.ndarray) -> str:
         """Turn int16 audio into text with a local Whisper model (free, offline)."""
         if self._whisper is None:
+            import logging
+
+            logging.getLogger("huggingface_hub").setLevel(logging.ERROR)  # hide download notices
             from faster_whisper import WhisperModel
 
             self._whisper = WhisperModel(config.WHISPER_MODEL, device="cpu", compute_type="int8")
