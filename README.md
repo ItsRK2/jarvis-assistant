@@ -20,7 +20,9 @@ online voices. You need no paid account.
 
 1. Unzip this folder, or clone the repo.
 2. Double-click **`install_jarvis.bat`**.
-   A small window opens. Paste your free NVIDIA key and press **Install Jarvis**.
+   A small window opens. Read the license notice, tick the box to say you will not
+   edit the files, and press **Continue**. Then paste your free NVIDIA key and press
+   **Install Jarvis**.
    You can also add a backup key and tick "Start Jarvis when Windows starts".
 3. Wait 2 to 5 minutes. The window makes `.venv`, installs the packages, writes `.env`,
    and downloads the free models.

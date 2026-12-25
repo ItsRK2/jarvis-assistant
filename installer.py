@@ -281,6 +281,54 @@ def main() -> int:
             else:
                 page.pack_forget()
 
+    # ---------------- page 0: edit warning
+    page0 = tk.Frame(root, bg=BG, padx=38, pady=30)
+    pages["notice"] = page0
+    tk.Label(page0, text="Read this first", font=title_font, bg=BG, fg=TEXT, anchor="w").pack(fill="x")
+    tk.Label(
+        page0,
+        text="Jarvis is Copyright (c) 2026 ItsRK2. All rights reserved.",
+        font=text_font,
+        bg=BG,
+        fg=WARN,
+        anchor="w",
+        justify="left",
+        wraplength=550,
+    ).pack(fill="x", pady=(14, 10))
+    tk.Label(
+        page0,
+        text="You may run Jarvis and share the official link or zip.\n"
+        "You are NOT permitted to edit, change, or republish any of its files.\n"
+        "If you edit any file, your copy is no longer the official Jarvis.\n\n"
+        "See the LICENSE file for the full terms.",
+        font=text_font,
+        bg=BG,
+        fg=TEXT,
+        anchor="w",
+        justify="left",
+        wraplength=550,
+    ).pack(fill="x", pady=(0, 22))
+
+    ack_var = tk.BooleanVar(value=False)
+    continue_button = make_button(page0, "Continue", lambda: show("keys"))
+    continue_button.configure(state="disabled")
+    tk.Checkbutton(
+        page0,
+        text="I acknowledge that I am not permitted to edit these files.",
+        variable=ack_var,
+        command=lambda: continue_button.configure(state="normal" if ack_var.get() else "disabled"),
+        font=text_font,
+        bg=BG,
+        fg=TEXT,
+        selectcolor=PANEL,
+        activebackground=BG,
+        activeforeground=TEXT,
+        wraplength=520,
+        justify="left",
+        anchor="w",
+    ).pack(fill="x", pady=(0, 24))
+    continue_button.pack(side="left")
+
     # ---------------- page 1: keys
     page1 = tk.Frame(root, bg=BG, padx=38, pady=22)
     pages["keys"] = page1
@@ -541,7 +589,7 @@ def main() -> int:
         side="right", pady=(4, 0)
     )
 
-    show("keys")
+    show("notice")
     root.after(80, poll)
     try:
         root.iconname("Jarvis Setup")
