@@ -363,10 +363,10 @@ class Controller:
                 self.keyboard.press(key)
                 self.keyboard.release(key)
             elif kind == "hotkey":
-                keys = [self._key(name) for name in action["mods"]] + [self._key(action["key"])]
-                for key in keys:
+                combo = [self._key(name) for name in action["mods"]] + [self._key(action["key"])]
+                for key in combo:
                     self.keyboard.press(key)
-                for key in reversed(keys):
+                for key in reversed(combo):
                     self.keyboard.release(key)
             elif kind == "scroll":
                 self.mouse.scroll(0, action["amount"])
