@@ -1,0 +1,15 @@
+# Secrets and personal data
+.env
+memory.json
+actions.log
+
+# Local environments and caches
+.venv/
+__pycache__/
+*.pyc
+
+# Trained wake word model (contains your Picovoice key)
+*.ppn
+
+# Build output
+jarvis-assistant.zip

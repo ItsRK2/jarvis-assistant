@@ -1,0 +1,15 @@
+openwakeword==0.6.0
+onnxruntime
+sounddevice
+mss
+Pillow
+faster-whisper
+requests
+python-dotenv
+pvporcupine
+edge-tts
+soundfile
+pynput
+rapidocr_onnxruntime
+pygetwindow
+pystray
