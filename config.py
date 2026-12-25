@@ -110,5 +110,5 @@ GAME_MODE = False  # set by --game or by a voice command
 CONTROL_MODE = False  # set at start; a voice command can change it
 
 # Spoken lines. Change them in .env if you like.
-GREETING = os.getenv("GREETING", "Hello sir, all systems online.").strip()
+GREETING = os.getenv("GREETING", "Greetings sir, all systems online.").strip()
 LISTEN_REPLY = os.getenv("LISTEN_REPLY", "I'm listening, sir.").strip()
