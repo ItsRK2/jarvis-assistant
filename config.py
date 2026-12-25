@@ -106,4 +106,9 @@ FAST_PLANNER = _int("FAST_PLANNER", 1)
 PROVIDER_COOLDOWN = _int("PROVIDER_COOLDOWN", 300)
 # Game helper: number of small rounds with one yes (on with the --game flag)
 GAME_ROUNDS = _int("GAME_ROUNDS", 15)
-GAME_MODE = False
+GAME_MODE = False  # set by --game or by a voice command
+CONTROL_MODE = False  # set at start; a voice command can change it
+
+# Spoken lines. Change them in .env if you like.
+GREETING = os.getenv("GREETING", "Hello sir, all systems online.").strip()
+LISTEN_REPLY = os.getenv("LISTEN_REPLY", "I'm listening, sir.").strip()

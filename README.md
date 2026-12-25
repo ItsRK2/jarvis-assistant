@@ -39,6 +39,21 @@ If the window does not open, check that Python is installed and on PATH. Then ru
 - Press **F9** to talk without the wake word (push-to-talk).
 - Press **F12** to stop the voice or the screen actions at once.
 - Say **"stop"** or "no" when it asks for a yes or no.
+- When Jarvis is ready it says **"Hello sir, all systems online."** When it hears the
+  wake word it says **"I'm listening, sir."**
+
+### Change mode by voice
+
+Say one of these at any time:
+
+- **"Activate game mode"** (or "turn on game mode") — control mode for puzzle games.
+- **"Activate control mode"** — safe screen control: it asks before it clicks or types.
+- **"Activate read-only mode"** — it only looks and answers.
+- **"Deactivate game mode"**, **"deactivate control mode"**, **"deactivate read-only mode"**.
+- **"What mode are you in?"** — it says the mode that is on now.
+
+The mode is not saved. After a restart it starts in the mode you used to start it
+(`run.bat`, `run.bat --control` or `run.bat --game`).
 
 ### Control mode
 
@@ -81,6 +96,8 @@ rounds after one "yes").
 - `TTS_VOICE` — `en-GB-OliverNeural` by default. Also try `en-US-AndrewNeural`.
 - `STOP_KEY=f12`, `PTT_KEY=f9` — the stop key and push-to-talk key.
 - `ANSWER_STYLE` — `short` or `detailed`.
+- `GREETING`, `LISTEN_REPLY` — the lines it says on start and after the wake word.
+  The defaults are "Hello sir, all systems online." and "I'm listening, sir."
 
 ## Files
 

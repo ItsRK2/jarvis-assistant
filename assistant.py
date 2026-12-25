@@ -97,10 +97,11 @@ def run_mic_test() -> int:
 
 
 def run_voice(use_overlay: bool = True, control: bool = False) -> int:
-    from voice import Ears, beep, wake_phrase
+    from voice import Ears, beep, speak, wake_phrase
 
     if needs_key():
         return 1
+    config.CONTROL_MODE = bool(control)
     print(f"Loading wake word '{wake_phrase()}' ...")
     try:
         ears = Ears()
@@ -120,7 +121,7 @@ def run_voice(use_overlay: bool = True, control: bool = False) -> int:
     except Exception:
         pass
     history = []
-    if control:
+    if config.CONTROL_MODE:
         print(
             f"Ready. Control mode: I click, type and scroll only after you say yes. "
             f"Press {config.STOP_KEY.upper()} to stop at any time."
@@ -130,6 +131,8 @@ def run_voice(use_overlay: bool = True, control: bool = False) -> int:
     if config.PTT_KEY and config.PTT_KEY != "off":
         print(f"Say 'Hey Jarvis', or press {config.PTT_KEY.upper()} to talk.")
     print("Press Ctrl+C to quit.")
+    if config.GREETING:
+        speak(config.GREETING)
     while True:
         print()
         try:
@@ -138,6 +141,7 @@ def run_voice(use_overlay: bool = True, control: bool = False) -> int:
                     print("I'm listening... ask your question."),
                     _overlay_show(overlay, "Listening... ask your question", "listen"),
                     beep(),
+                    speak(config.LISTEN_REPLY) if config.LISTEN_REPLY else None,
                 )
             )
         except KeyboardInterrupt:
@@ -158,7 +162,7 @@ def run_voice(use_overlay: bool = True, control: bool = False) -> int:
 
         if handle_quick(question, overlay):
             continue
-        if control:
+        if config.CONTROL_MODE:
             control_turn(question, history, overlay, ears)
         else:
             answer(question, history, speak_answer=True, overlay=overlay)

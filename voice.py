@@ -195,6 +195,8 @@ class Ears:
 
             if announce:
                 announce()
+                for _ in range(4):
+                    stream.read(block)  # drop the sound of my own voice before listening
 
             # Record the question: wait for speech, then stop after a short silence.
             chunks = []

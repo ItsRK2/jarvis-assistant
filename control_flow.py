@@ -8,6 +8,46 @@ import timers
 
 _LAST_PLAN = {"actions": [], "question": ""}
 
+_MODE_TARGETS = {
+    "control": "control",
+    "game": "game",
+    "read only": "readonly",
+    "readonly": "readonly",
+    "read-only": "readonly",
+    "voice only": "readonly",
+    "safe": "readonly",
+}
+
+
+def current_mode_name() -> str:
+    """Name of the mode that is on now: 'game', 'control' or 'read-only'."""
+    if config.GAME_MODE:
+        return "game"
+    return "control" if config.CONTROL_MODE else "read-only"
+
+
+def _mode_words(low: str):
+    """Read 'activate control mode' style phrases. Returns (on, target) or None."""
+    match = re.match(
+        r"^(?:please )?(activate|enable|turn on|start|switch to|switch on|go to|enter) (.+)$", low
+    )
+    if match:
+        on = True
+    else:
+        match = re.match(
+            r"^(?:please )?(deactivate|disable|turn off|stop|leave|exit|switch off) (.+)$", low
+        )
+        if not match:
+            return None
+        on = False
+    target = match.group(2).strip()
+    if target.endswith(" mode"):
+        target = target[: -len(" mode")].strip()
+    target = _MODE_TARGETS.get(target)
+    if not target:
+        return None
+    return on, target
+
 
 def quick_reply(text: str, overlay=None) -> None:
     """Print and say a short answer, and show it in the overlay."""
@@ -48,6 +88,45 @@ def handle_quick(question: str, overlay=None) -> bool:
     if re.search(r"\b(short|brief)\b.*\banswers?\b", low) and re.search(r"\b(use|give|want|switch|be|more)\b", low):
         memory.set_style("short")
         quick_reply("Okay, I will give short answers.", overlay)
+        return True
+
+    # Modes: control, game, read-only
+    if re.search(r"\b(what|which) mode\b", low):
+        quick_reply(f"I am in {current_mode_name()} mode.", overlay)
+        return True
+    change = _mode_words(low)
+    if change:
+        on, target = change
+        if target == "control":
+            config.CONTROL_MODE = on
+            if not on:
+                config.GAME_MODE = False
+            reply = (
+                "Okay, control mode is on. I will ask before I click or type."
+                if on
+                else "Okay, control mode is off. I am in read-only mode now."
+            )
+        elif target == "game":
+            if on:
+                config.GAME_MODE = True
+                config.CONTROL_MODE = True
+                reply = "Okay, game mode is on. I will ask once, then keep playing."
+            else:
+                config.GAME_MODE = False
+                reply = (
+                    "Okay, game mode is off. Control mode is still on."
+                    if config.CONTROL_MODE
+                    else "Okay, game mode is off. I am in read-only mode."
+                )
+        else:
+            config.CONTROL_MODE = not on
+            config.GAME_MODE = False
+            reply = (
+                "Okay, read-only mode is on. I will only look and answer."
+                if on
+                else "Okay, read-only mode is off. Control mode is on."
+            )
+        quick_reply(reply, overlay)
         return True
 
     if re.match(r"^(?:remember|save) (?:this|that|it) as\b", low):
