@@ -44,6 +44,7 @@ def _extras():
 
     Example: EXTRA_1_KEY=... EXTRA_1_URL=https://openrouter.ai/api/v1 EXTRA_1_MODEL=google/gemini-2.5-flash
     Add EXTRA_1_VISION=0 when the model cannot read pictures (it will get the text only).
+    Add EXTRA_1_REASONING=none to turn off slow "thinking" on models that support it.
     """
     items = []
     for name, value in os.environ.items():
@@ -57,7 +58,11 @@ def _extras():
         tail = prefix.rsplit("_", 1)[-1]
         order = int(tail) if tail.isdigit() else 999
         vision = os.getenv(prefix + "_VISION", "1").strip() != "0"
-        items.append((order, prefix, {"name": prefix.lower().replace("_", "-"), "url": url, "key": value.strip(), "model": model, "vision": vision}))
+        reasoning = os.getenv(prefix + "_REASONING", "").strip()
+        entry = {"name": prefix.lower().replace("_", "-"), "url": url, "key": value.strip(), "model": model, "vision": vision}
+        if reasoning:
+            entry["reasoning"] = reasoning
+        items.append((order, prefix, entry))
     items.sort(key=lambda item: (item[0], item[1]))
     return [item[2] for item in items]
 

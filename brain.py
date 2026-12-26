@@ -160,6 +160,8 @@ def _providers():
         providers.append(("backup", config.BACKUP_BASE_URL, config.BACKUP_API_KEY, config.BACKUP_MODEL, {}))
     for extra in getattr(config, "EXTRA_PROVIDERS", []):
         params = {} if extra["vision"] else {"text_only": True}
+        if extra.get("reasoning"):
+            params["reasoning_effort"] = extra["reasoning"]
         providers.append((extra["name"], extra["url"], extra["key"], extra["model"], params))
     return providers
 

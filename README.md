@@ -92,6 +92,8 @@ rounds after one "yes").
   NVIDIA fails.
 - `EXTRA_1_KEY`, `EXTRA_1_URL`, `EXTRA_1_MODEL` — optional extra free providers (any
   OpenAI-compatible API). Add `EXTRA_n_VISION=0` if the model cannot read pictures.
+  Add `EXTRA_n_REASONING=none` to turn off slow "thinking" on models that support it
+  (example: Inferway, `https://api.inferway.ai/v1`, `qwen/qwen4-35b-a3b-uncensored`).
 - `FAST_PLANNER=1` — plan with the fast Groq model first.
 - `WAKE_WORD` — `hey_jarvis` by default. Others: `alexa`, `hey_mycroft`, `hey_rhasspy`.
 - `TTS_VOICE` — `en-GB-OliverNeural` by default. Also try `en-US-AndrewNeural`.
