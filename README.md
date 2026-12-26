@@ -39,8 +39,9 @@ If the window does not open, check that Python is installed and on PATH. Then ru
 - Press **F9** to talk without the wake word (push-to-talk).
 - Press **F12** to stop the voice or the screen actions at once.
 - Say **"stop"** or "no" when it asks for a yes or no.
-- When Jarvis is ready it says **"Greetings sir, all systems online."** After the wake
-  word it beeps and listens.
+- When Jarvis is ready it says **"Greetings sir, all systems online."** A high beep
+  means the microphone is open and recording: after the wake word, and before it listens
+  for your "yes" or "no". Speak after the beep.
 
 ### Change mode by voice
 

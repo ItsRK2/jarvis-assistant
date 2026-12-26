@@ -105,6 +105,8 @@ def run_voice(use_overlay: bool = True, control: bool = False) -> int:
     print(f"Loading wake word '{wake_phrase()}' ...")
     try:
         ears = Ears()
+        print("Loading speech recognition ...")
+        ears.load_speech()  # load it now, so the beep means I am fully ready to hear
     except Exception as exc:
         print(f"Error: {exc}")
         return 1
@@ -141,7 +143,6 @@ def run_voice(use_overlay: bool = True, control: bool = False) -> int:
                 announce=lambda: (
                     print("I'm listening... ask your question."),
                     _overlay_show(overlay, "Listening... ask your question", "listen"),
-                    beep(),
                 )
             )
         except KeyboardInterrupt:

@@ -165,6 +165,20 @@ class Ears:
     def close(self):
         self.engine.close()
 
+    def load_speech(self) -> None:
+        """Load the speech-to-text model now, so the first question is fast."""
+        self._load_whisper()
+
+    def _load_whisper(self):
+        if self._whisper is None:
+            import logging
+
+            logging.getLogger("huggingface_hub").setLevel(logging.ERROR)  # hide download notices
+            from faster_whisper import WhisperModel
+
+            self._whisper = WhisperModel(config.WHISPER_MODEL, device="cpu", compute_type="int8")
+        return self._whisper
+
     def wait_and_record(self, announce=None):
         """Block until the wake word, then record one question.
 
@@ -197,6 +211,9 @@ class Ears:
                 announce()
                 for _ in range(4):
                     stream.read(block)  # drop the sound of my own voice before listening
+            beep()  # one high beep = the mic is open and I am recording now
+            for _ in range(3):
+                stream.read(block)  # drop the sound of the beep
 
             # Record the question: wait for speech, then stop after a short silence.
             chunks = []
@@ -238,6 +255,9 @@ class Ears:
         ) as stream:
             for _ in range(3):
                 stream.read(block)
+            beep()  # one high beep = the mic is open and I am recording now
+            for _ in range(3):
+                stream.read(block)  # drop the sound of the beep
             chunks = []
             spoke = False
             quiet = 0.0
@@ -263,15 +283,8 @@ class Ears:
 
     def transcribe(self, audio: np.ndarray) -> str:
         """Turn int16 audio into text with a local Whisper model (free, offline)."""
-        if self._whisper is None:
-            import logging
-
-            logging.getLogger("huggingface_hub").setLevel(logging.ERROR)  # hide download notices
-            from faster_whisper import WhisperModel
-
-            self._whisper = WhisperModel(config.WHISPER_MODEL, device="cpu", compute_type="int8")
         audio_f = audio.astype(np.float32) / 32768.0
-        segments, _ = self._whisper.transcribe(
+        segments, _ = self._load_whisper().transcribe(
             audio_f, language="en", beam_size=1, condition_on_previous_text=False
         )
         return " ".join(segment.text.strip() for segment in segments).strip()
