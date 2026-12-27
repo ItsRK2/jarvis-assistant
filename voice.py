@@ -1,5 +1,7 @@
 # Copyright (c) 2026 ItsRK2. All rights reserved. See LICENSE.
 """Ears and mouth: local wake word, local speech to text, and Windows speech output."""
+import hashlib
+import io
 import os
 import subprocess
 import time
@@ -13,7 +15,7 @@ SAMPLE_RATE = 16000
 BLOCK = 1280  # 80 ms of audio, the frame size the openWakeWord model expects
 WAKE_THRESHOLD = 0.5
 SPEECH_RMS = 250.0  # int16 loudness that counts as speech
-SILENCE_SECONDS = 1.0  # stop recording after this much quiet
+SILENCE_SECONDS = 0.6  # stop recording after this much quiet
 MAX_SECONDS = 12.0
 START_TIMEOUT_SECONDS = 8.0  # time to start talking after the wake word
 
@@ -209,10 +211,8 @@ class Ears:
 
             if announce:
                 announce()
-                for _ in range(4):
-                    stream.read(block)  # drop the sound of my own voice before listening
             beep()  # one high beep = the mic is open and I am recording now
-            for _ in range(3):
+            for _ in range(2):
                 stream.read(block)  # drop the sound of the beep
 
             # Record the question: wait for speech, then stop after a short silence.
@@ -256,7 +256,7 @@ class Ears:
             for _ in range(3):
                 stream.read(block)
             beep()  # one high beep = the mic is open and I am recording now
-            for _ in range(3):
+            for _ in range(2):
                 stream.read(block)  # drop the sound of the beep
             chunks = []
             spoke = False
@@ -285,7 +285,7 @@ class Ears:
         """Turn int16 audio into text with a local Whisper model (free, offline)."""
         audio_f = audio.astype(np.float32) / 32768.0
         segments, _ = self._load_whisper().transcribe(
-            audio_f, language="en", beam_size=1, condition_on_previous_text=False
+            audio_f, language="en", beam_size=1, condition_on_previous_text=False, without_timestamps=True
         )
         return " ".join(segment.text.strip() for segment in segments).strip()
 
@@ -313,8 +313,6 @@ def beep(cancelled: bool = False) -> None:
 def _speak_edge(text: str, volume: int) -> None:
     """Natural voice through Microsoft Edge online voices (free, needs internet)."""
     import asyncio
-    import os
-    import tempfile
 
     import edge_tts
     import sounddevice as sd
@@ -330,19 +328,29 @@ def _speak_edge(text: str, volume: int) -> None:
                 data += part["data"]
         return data
 
-    data = asyncio.run(collect())
-    if not data:
-        raise RuntimeError("No audio from the online voice.")
-    handle = tempfile.NamedTemporaryFile(suffix=".mp3", delete=False)
-    try:
-        handle.write(data)
-        handle.close()
-        pcm, sample_rate = sf.read(handle.name, dtype="float32")
-    finally:
+    # Same line said before? Play the saved audio at once (no network wait).
+    cache_dir = config.BASE_DIR / ".tts_cache"
+    key = hashlib.sha1(f"{config.TTS_VOICE}|{rate}|{text}".encode("utf-8")).hexdigest()[:20]
+    cache_file = cache_dir / f"{key}.mp3"
+    data = None
+    if cache_file.exists():
         try:
-            os.unlink(handle.name)
+            data = cache_file.read_bytes()
+        except OSError:
+            data = None
+    if not data:
+        data = asyncio.run(collect())
+        if not data:
+            raise RuntimeError("No audio from the online voice.")
+        try:
+            cache_dir.mkdir(exist_ok=True)
+            cache_file.write_bytes(data)
+            saved = sorted(cache_dir.glob("*.mp3"), key=lambda path: path.stat().st_mtime)
+            for old in saved[:-200]:
+                old.unlink(missing_ok=True)
         except OSError:
             pass
+    pcm, sample_rate = sf.read(io.BytesIO(data), dtype="float32")
     if volume <= 0:
         return  # silent test
     keys.clear_stop()

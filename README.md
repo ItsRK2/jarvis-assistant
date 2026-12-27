@@ -66,6 +66,10 @@ rounds after one "yes").
 - Plans with risky words (delete, buy, pay, password, ...) always ask again.
 - Shift+Delete is blocked.
 - It can undo the last text with "undo", and it writes a log to `actions.log`.
+- Simple commands skip the model and run at once (still after your "yes"): "open notepad",
+  "open youtube", "open example.com", "search for cats", "type hello", "press enter",
+  "press ctrl+c", "scroll down 2".
+- Common lines are saved in `.tts_cache`, so Jarvis speaks them again without a network wait.
 
 ## Other commands
 

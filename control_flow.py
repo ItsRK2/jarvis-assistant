@@ -162,6 +162,97 @@ def _plan_text(actions) -> str:
     return ", then ".join(describe(action) for action in actions)
 
 
+_APP_ALIASES = {
+    "notepad": "notepad",
+    "calculator": "calc",
+    "calc": "calc",
+    "paint": "mspaint",
+    "command prompt": "cmd",
+    "cmd": "cmd",
+    "powershell": "powershell",
+    "file explorer": "explorer",
+    "explorer": "explorer",
+    "chrome": "chrome",
+    "google chrome": "chrome",
+    "edge": "msedge",
+    "microsoft edge": "msedge",
+    "firefox": "firefox",
+    "spotify": "spotify",
+    "settings": "ms-settings:",
+    "task manager": "taskmgr",
+    "snipping tool": "snippingtool",
+    "word": "winword",
+    "excel": "excel",
+    "powerpoint": "powerpnt",
+    "vs code": "code",
+    "visual studio code": "code",
+    "wordpad": "write",
+}
+
+_SITES = {
+    "youtube": "https://www.youtube.com",
+    "google": "https://www.google.com",
+    "gmail": "https://mail.google.com",
+    "github": "https://github.com",
+    "chatgpt": "https://chatgpt.com",
+    "reddit": "https://www.reddit.com",
+    "netflix": "https://www.netflix.com",
+    "twitter": "https://x.com",
+    "amazon": "https://www.amazon.com",
+    "spotify": "https://open.spotify.com",
+    "wikipedia": "https://www.wikipedia.org",
+    "wordle": "https://www.nytimes.com/games/wordle/index.html",
+    "whatsapp": "https://web.whatsapp.com",
+    "maps": "https://maps.google.com",
+}
+
+
+def _quick_control_plan(q: str):
+    """Simple control commands made here at once, without a model call. Returns (actions, reply) or None."""
+    from urllib.parse import quote_plus
+
+    low = q.lower().strip().rstrip(" .!?")
+    match = re.match(r"^(?:open|launch|start|go to|visit) (.+)$", low)
+    if match:
+        target = re.sub(r"^(?:the |my )", "", match.group(1).strip())
+        target = re.sub(r" (?:app|website|site|page)$", "", target).strip()
+        if " and " in target or " then " in target:
+            return None
+        if target in _SITES:
+            return [{"action": "url", "url": _SITES[target]}], f"Opening {target}."
+        if target in _APP_ALIASES:
+            return [{"action": "launch", "name": _APP_ALIASES[target]}], f"Opening {target}."
+        if re.fullmatch(r"[a-z0-9][a-z0-9\-]{1,40}\.[a-z]{2,10}(/\S{0,60})?", target):
+            return [{"action": "url", "url": target}], f"Opening {target}."
+        return None
+    match = re.match(r"^(?:press|hit) (.+)$", low)
+    if match:
+        parts = match.group(1).replace("+", " ").split()
+        if 1 <= len(parts) <= 4 and all(re.fullmatch(r"[a-z0-9]+", part) for part in parts):
+            if len(parts) == 1:
+                return [{"action": "press", "key": parts[0]}], f"Pressing {parts[0]}."
+            return [{"action": "hotkey", "keys": parts}], "Pressing " + "+".join(parts) + "."
+        return None
+    match = re.match(r"^scroll (up|down)(?: (\d+))?$", low)
+    if match:
+        steps = min(5, max(1, int(match.group(2) or 1)))
+        amount = steps if match.group(1) == "up" else -steps
+        return [{"action": "scroll", "amount": amount}], f"Scrolling {match.group(1)}."
+    match = re.match(r"^(?:search|google|look up) (?:the web )?(?:for )?(.+)$", q.strip(), re.I)
+    if match:
+        term = match.group(1).strip().rstrip(" .!?")
+        if term and " and " not in term.lower():
+            url = "https://www.google.com/search?q=" + quote_plus(term)
+            return [{"action": "url", "url": url}], f"Searching for {term}."
+        return None
+    match = re.match(r"^(?:type|write) (.+)$", q.strip(), re.I)
+    if match:
+        text = match.group(1)[:500].strip()
+        if text:
+            return [{"action": "type", "text": text}], "Typing that now."
+    return None
+
+
 def _ask_yes(ears, overlay) -> bool:
     from control import is_yes
 
@@ -289,6 +380,19 @@ def control_turn(question: str, history: list, overlay, ears) -> None:
             if routine:
                 actions = clean_routine_actions(routine.get("actions") or [])
                 reply = f"I will run your routine '{match.group(1).strip()}'."
+    if actions is None:
+        shortcut = _quick_control_plan(q)
+        if shortcut:
+            actions, reply = shortcut
+            actions = clean_routine_actions(actions)
+            if not actions:
+                actions = None
+        if actions:
+            from control import is_risky
+
+            if is_risky(actions):
+                print("Note: this plan has a risky step (delete, buy, password...). I will ask you again.")
+                reply = "This plan has a risky step. " + reply
     if actions:
         print(f"Plan: {_plan_text(actions)}")
         outcome = _confirm_and_run(actions, reply, overlay, ears)
